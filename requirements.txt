@@ -1,0 +1,15 @@
+
+# Deep Learning
+torch
+torchvision
+numpy
+pandas
+scikit-learn
+
+Pillow
+streamlit
+
+# LLM Integration
+langchain
+langchain-groq
+python-dotenv
