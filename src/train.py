@@ -11,7 +11,7 @@ from dataset import main as load_data
 
 
 # Configuration
-EPOCHS = 30
+EPOCHS = 25
 LEARNING_RATE = 0.001
 
 DEVICE = torch.device(

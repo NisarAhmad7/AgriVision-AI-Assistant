@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split
 def preproce():
 
     # Dataset path
-    dataset_path = Path(r"I:\Data\plantvillage dataset\color")
+    dataset_path = Path(r"I:\Data\plantvillage dataset\Dataset")
 
     # Collect image paths and labels
     data = []
