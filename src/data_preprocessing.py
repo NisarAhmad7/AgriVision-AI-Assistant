@@ -1,4 +1,5 @@
-import os
+
+import logging
 import numpy as np
 import pandas as pd
 
@@ -7,11 +8,19 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.model_selection import train_test_split
 
 
+logger = logging.getLogger(__name__)
+
 
 def preproce():
 
+    logger.info("Starting dataset preprocessing.")
+
     # Dataset path
     dataset_path = Path(r"I:\Data\plantvillage dataset\Dataset")
+
+    if not dataset_path.exists():
+        logger.error("Dataset directory does not exist: %s", dataset_path)
+        raise FileNotFoundError(f"Dataset not found: {dataset_path}")
 
     # Collect image paths and labels
     data = []
@@ -33,24 +42,37 @@ def preproce():
 
     # Create DataFrame
     df = pd.DataFrame(data)
-    print("======== dataset info ========")
-    print(df.head())
-    print("Total images:", len(df))
-    print("Total classes:", df["label"].nunique())
-    print("==================================")
 
+    logger.info("Dataset loaded successfully.")
+    logger.info("Total images: %d", len(df))
+
+    if df.empty:
+        logger.error("No images found in dataset.")
+        raise ValueError("Dataset contains no valid images.")
+
+    logger.info("Total classes: %d", df["label"].nunique())
+
+    # Encode labels
     encoder = LabelEncoder()
 
     df["label_encoded"] = encoder.fit_transform(df["label"])
 
-    # See label mapping
-    label_mapping = dict(zip(encoder.classes_, encoder.transform(encoder.classes_)))
+    label_mapping = dict(
+        zip(encoder.classes_, encoder.transform(encoder.classes_))
+    )
 
-    print(label_mapping)
+    logger.info("Label encoding completed.")
+    logger.debug("Label mapping: %s", label_mapping)
 
-    df = df.sample(n=5000, random_state=42).reset_index(drop=True)
+    # Sample dataset
+    df = df.sample(
+        n=min(5000, len(df)),
+        random_state=42
+    ).reset_index(drop=True)
 
-    # First: separate 80% training and 20% temporary data
+    logger.info("Selected %d images for preprocessing.", len(df))
+
+    # Split training and temporary data
     train_df, temp_df = train_test_split(
         df,
         test_size=0.20,
@@ -58,17 +80,21 @@ def preproce():
         random_state=42
     )
 
-    # Then: split temporary data into validation and test
+    # Split temporary data into validation and test
     val_df, test_df = train_test_split(
         temp_df,
         test_size=0.50,
         stratify=temp_df["label_encoded"],
         random_state=42
     )
-    print("=======================")
-    print("Train:", len(train_df))
-    print("Validation:", len(val_df))
-    print("Test:", len(test_df))
-    print("========================")
+
+    logger.info(
+        "Dataset splitting completed | Train: %d | Validation: %d | Test: %d",
+        len(train_df),
+        len(val_df),
+        len(test_df)
+    )
+
+    logger.info("Dataset preprocessing completed successfully.")
 
     return train_df, val_df, test_df
