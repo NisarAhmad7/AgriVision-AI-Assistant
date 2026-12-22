@@ -1,12 +1,22 @@
 
+import logging
 import torch
 import torch.nn as nn
+
+
+logger = logging.getLogger(__name__)
 
 
 class PlantCNN(nn.Module):
 
     def __init__(self, num_classes=38):
+
         super(PlantCNN, self).__init__()
+
+        logger.info(
+            "Initializing PlantCNN with %d output classes.",
+            num_classes
+        )
 
         # Block 1
         self.conv1 = nn.Sequential(
@@ -51,6 +61,8 @@ class PlantCNN(nn.Module):
             nn.Linear(128, num_classes)
         )
 
+        logger.info("PlantCNN initialized successfully.")
+
     def forward(self, x):
 
         x = self.conv1(x)
@@ -67,11 +79,25 @@ class PlantCNN(nn.Module):
 
 if __name__ == "__main__":
 
-    model = PlantCNN(num_classes=38)
+    logger.info("Starting PlantCNN model test.")
 
-    dummy_input = torch.randn(32, 3, 128, 128)
+    try:
 
-    output = model(dummy_input)
+        model = PlantCNN(num_classes=38)
 
-    print("Output Shape:", output.shape)
-    print("Model Parameters:", sum(p.numel() for p in model.parameters()))
+        dummy_input = torch.randn(32, 3, 128, 128)
+
+        output = model(dummy_input)
+
+        total_parameters = sum(
+            p.numel() for p in model.parameters()
+        )
+
+        logger.info("Model test completed successfully.")
+        logger.info("Output shape: %s", output.shape)
+        logger.info("Total model parameters: %d", total_parameters)
+
+    except Exception:
+
+        logger.exception("PlantCNN model test failed.")
+        raise

@@ -1,19 +1,19 @@
 
+import logging
 import torch
 import torch.nn as nn
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 
 from pathlib import Path
 from sklearn.metrics import (
     accuracy_score,
-    classification_report,
-    confusion_matrix
+    classification_report
 )
 
 from model import PlantCNN
 from dataset import main as load_data
+
+
+logger = logging.getLogger(__name__)
 
 
 # Configuration
@@ -27,72 +27,99 @@ NUM_CLASSES = 38
 
 def evaluate():
 
-    print("Device:", DEVICE)
+    logger.info("Starting model evaluation on %s.", DEVICE)
 
-    # Load Dataset
-    _, _, test_loader = load_data()
+    try:
 
-    # Load Model
-    model = PlantCNN(num_classes=NUM_CLASSES).to(DEVICE)
+        # Load Dataset
+        _, _, test_loader = load_data()
 
-    model.load_state_dict(
-        torch.load(MODEL_PATH, map_location=DEVICE, weights_only=True)
-    )
+        logger.info(
+            "Test dataset loaded successfully. Total batches: %d",
+            len(test_loader)
+        )
 
-    model.eval()
+        # Load Model
+        model = PlantCNN(num_classes=NUM_CLASSES).to(DEVICE)
 
-    criterion = nn.CrossEntropyLoss()
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(
+                f"Model file not found: {MODEL_PATH}"
+            )
 
-    running_loss = 0.0
+        model.load_state_dict(
+            torch.load(
+                MODEL_PATH,
+                map_location=DEVICE,
+                weights_only=True
+            )
+        )
 
-    all_labels = []
-    all_predictions = []
+        model.eval()
 
-    # Testing
-    with torch.no_grad():
+        logger.info("Trained model loaded successfully.")
 
-        for images, labels in test_loader:
+        criterion = nn.CrossEntropyLoss()
 
-            images = images.to(DEVICE)
-            labels = labels.to(DEVICE)
+        running_loss = 0.0
 
-            # Forward Pass
-            outputs = model(images)
+        all_labels = []
+        all_predictions = []
 
-            loss = criterion(outputs, labels)
+        # Testing
+        with torch.no_grad():
 
-            running_loss += loss.item() * images.size(0)
+            for images, labels in test_loader:
 
-            # Predictions
-            _, predicted = torch.max(outputs, 1)
+                images = images.to(DEVICE)
+                labels = labels.to(DEVICE)
 
-            all_labels.extend(labels.cpu().numpy())
-            all_predictions.extend(predicted.cpu().numpy())
+                outputs = model(images)
 
-    # Calculate Metrics
-    test_loss = running_loss / len(test_loader.dataset)
+                loss = criterion(outputs, labels)
 
-    accuracy = accuracy_score(
-        all_labels,
-        all_predictions
-    )
+                running_loss += loss.item() * images.size(0)
 
-    print("\n========== TEST RESULTS ==========")
+                _, predicted = torch.max(outputs, 1)
 
-    print(f"Test Loss: {test_loss:.4f}")
-    print(f"Test Accuracy: {accuracy * 100:.2f}%")
+                all_labels.extend(labels.cpu().numpy())
+                all_predictions.extend(predicted.cpu().numpy())
 
-    # Classification Report
-    print("\nClassification Report:")
+        # Calculate Metrics
+        test_loss = running_loss / len(test_loader.dataset)
 
-    print(
-        classification_report(
+        accuracy = accuracy_score(
+            all_labels,
+            all_predictions
+        )
+
+        logger.info("Model evaluation completed successfully.")
+
+        logger.info("Test Loss: %.4f", test_loss)
+
+        logger.info(
+            "Test Accuracy: %.2f%%",
+            accuracy * 100
+        )
+
+        # Classification Report
+        report = classification_report(
             all_labels,
             all_predictions,
             labels=list(range(NUM_CLASSES)),
             zero_division=0
         )
-    )
+
+        logger.info("Classification Report:\n%s", report)
+
+        return test_loss, accuracy, report
+
+    except Exception:
+
+        logger.exception("Model evaluation failed.")
+        raise
+
 
 if __name__ == "__main__":
+
     evaluate()

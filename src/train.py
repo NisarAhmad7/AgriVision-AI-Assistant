@@ -1,18 +1,21 @@
 
+import logging
 import torch
 import torch.nn as nn
 import torch.optim as optim
 
 from pathlib import Path
-from dataset import main
-
 from model import PlantCNN
 from dataset import main as load_data
+
+
+logger = logging.getLogger(__name__)
 
 
 # Configuration
 EPOCHS = 25
 LEARNING_RATE = 0.001
+NUM_CLASSES = 38
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -21,7 +24,6 @@ DEVICE = torch.device(
 MODEL_PATH = Path("models/plant_cnn.pth")
 
 
-# Training Function
 def train_one_epoch(model, loader, criterion, optimizer):
 
     model.train()
@@ -35,21 +37,17 @@ def train_one_epoch(model, loader, criterion, optimizer):
         images = images.to(DEVICE)
         labels = labels.to(DEVICE)
 
-        # Forward propagation
         outputs = model(images)
 
         loss = criterion(outputs, labels)
 
-        # Backpropagation
         optimizer.zero_grad()
         loss.backward()
 
-        # Update weights
         optimizer.step()
 
         running_loss += loss.item() * images.size(0)
 
-        # Calculate accuracy
         _, predicted = torch.max(outputs, 1)
 
         total += labels.size(0)
@@ -61,7 +59,6 @@ def train_one_epoch(model, loader, criterion, optimizer):
     return epoch_loss, epoch_accuracy
 
 
-# Validation Function
 def validate(model, loader, criterion):
 
     model.eval()
@@ -94,71 +91,101 @@ def validate(model, loader, criterion):
     return epoch_loss, epoch_accuracy
 
 
-# Main Training Function
 def main():
 
-    print("Device:", DEVICE)
+    logger.info("Starting model training on %s.", DEVICE)
 
-    # Load Data
-    train_loader, val_loader, test_loader = load_data()
+    try:
 
-    # Initialize Model
-    model = PlantCNN(num_classes=38).to(DEVICE)
+        # Load Data
+        train_loader, val_loader, test_loader = load_data()
 
-    # Loss Function
-    criterion = nn.CrossEntropyLoss()
-
-    # Optimizer
-    optimizer = optim.Adam(
-        model.parameters(),
-        lr=LEARNING_RATE
-    )
-
-    # Create model directory
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    best_val_accuracy = 0.0
-
-    # Training Loop
-    for epoch in range(EPOCHS):
-
-        train_loss, train_acc = train_one_epoch(
-            model,
-            train_loader,
-            criterion,
-            optimizer
+        logger.info(
+            "Data loaded successfully | Train batches: %d | Validation batches: %d",
+            len(train_loader),
+            len(val_loader)
         )
 
-        val_loss, val_acc = validate(
-            model,
-            val_loader,
-            criterion
+        # Initialize Model
+        model = PlantCNN(num_classes=NUM_CLASSES).to(DEVICE)
+
+        # Loss Function
+        criterion = nn.CrossEntropyLoss()
+
+        # Optimizer
+        optimizer = optim.Adam(
+            model.parameters(),
+            lr=LEARNING_RATE
         )
 
-        print(f"\nEpoch [{epoch + 1}/{EPOCHS}]")
+        # Create model directory
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-        print(f"Train Loss: {train_loss:.4f}")
-        print(f"Train Accuracy: {train_acc:.2f}%")
+        best_val_accuracy = 0.0
 
-        print(f"Validation Loss: {val_loss:.4f}")
-        print(f"Validation Accuracy: {val_acc:.2f}%")
+        logger.info(
+            "Training configuration | Epochs: %d | Learning rate: %f",
+            EPOCHS,
+            LEARNING_RATE
+        )
 
-        # Save best model
-        if val_acc > best_val_accuracy:
+        # Training Loop
+        for epoch in range(EPOCHS):
 
-            best_val_accuracy = val_acc
-
-            torch.save(
-                model.state_dict(),
-                MODEL_PATH
+            train_loss, train_acc = train_one_epoch(
+                model,
+                train_loader,
+                criterion,
+                optimizer
             )
 
-            print("Best model saved!")
+            val_loss, val_acc = validate(
+                model,
+                val_loader,
+                criterion
+            )
 
-    print("\nTraining Completed!")
-    print(f"Best Validation Accuracy: {best_val_accuracy:.2f}%")
-    print("Model saved at:", MODEL_PATH)
+            logger.info(
+                "Epoch [%d/%d] | Train Loss: %.4f | Train Accuracy: %.2f%% | Validation Loss: %.4f | Validation Accuracy: %.2f%%",
+                epoch + 1,
+                EPOCHS,
+                train_loss,
+                train_acc,
+                val_loss,
+                val_acc
+            )
+
+            # Save best model
+            if val_acc > best_val_accuracy:
+
+                best_val_accuracy = val_acc
+
+                torch.save(
+                    model.state_dict(),
+                    MODEL_PATH
+                )
+
+                logger.info(
+                    "Best model saved. Validation accuracy: %.2f%% | Path: %s",
+                    best_val_accuracy,
+                    MODEL_PATH
+                )
+
+        logger.info("Training completed successfully.")
+
+        logger.info(
+            "Best validation accuracy: %.2f%%",
+            best_val_accuracy
+        )
+
+        logger.info("Model saved at: %s", MODEL_PATH)
+
+    except Exception:
+
+        logger.exception("Model training failed.")
+        raise
 
 
 if __name__ == "__main__":
+
     main()

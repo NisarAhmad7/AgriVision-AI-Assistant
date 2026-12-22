@@ -14,8 +14,6 @@ from src.llm import explain_disease
 
 
 # Logging Configuration
-
-
 logging.basicConfig(
     filename="log.log",
     level=logging.INFO,
@@ -65,7 +63,6 @@ transform = transforms.Compose([
 
 
 # Load Saved Model
-
 
 @st.cache_resource
 def load_model():
@@ -266,7 +263,6 @@ if uploaded_file is not None:
 
         
         # LLM Assistant
-        
 
         st.divider()
 
