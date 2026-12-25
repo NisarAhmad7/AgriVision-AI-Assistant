@@ -1,15 +1,18 @@
 
-# Deep Learning
 torch
 torchvision
 numpy
 pandas
 scikit-learn
-
 Pillow
 streamlit
 
-# LLM Integration
+# Backend API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
 langchain
 langchain-groq
 python-dotenv

@@ -1,0 +1,19 @@
+2026-12-22 07:29:58 | INFO | __main__ | PlantVillage AI application started.
+2026-12-22 07:29:58 | INFO | __main__ | Loaded 38 disease classes.
+2026-12-22 07:30:51 | INFO | __main__ | PlantVillage AI application started.
+2026-12-22 07:30:51 | INFO | __main__ | Loaded 38 disease classes.
+2026-12-22 07:31:05 | INFO | __main__ | PlantVillage AI application started.
+2026-12-22 07:31:05 | INFO | __main__ | Loaded 38 disease classes.
+2026-12-22 07:31:05 | INFO | __main__ | Loading trained CNN model.
+2026-12-22 07:31:05 | INFO | src.model | Initializing PlantCNN with 38 output classes.
+2026-12-22 07:31:05 | INFO | src.model | PlantCNN initialized successfully.
+2026-12-22 07:31:05 | INFO | __main__ | Model loaded successfully on cpu.
+2026-12-22 07:31:05 | INFO | __main__ | Starting image prediction.
+2026-12-22 07:31:06 | INFO | __main__ | Prediction completed: Cherry_(including_sour)___healthy | Confidence: 97.76%
+2026-12-22 07:31:33 | INFO | __main__ | PlantVillage AI application started.
+2026-12-22 07:31:33 | INFO | __main__ | Loaded 38 disease classes.
+2026-12-22 07:31:34 | INFO | __main__ | Sending disease question to LLM for: Cherry_(including_sour)___healthy
+2026-12-22 07:31:34 | INFO | src.llm | Generating disease explanation for prediction: Cherry_(including_sour)___healthy
+2026-12-22 07:31:36 | INFO | httpx | HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 07:31:36 | INFO | src.llm | LLM response generated successfully.
+2026-12-22 07:31:36 | INFO | __main__ | LLM explanation generated successfully.

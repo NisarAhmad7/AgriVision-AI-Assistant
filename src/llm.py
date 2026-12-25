@@ -1,13 +1,24 @@
 
+import logging
+
 from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 
+
+logger = logging.getLogger(__name__)
+
 load_dotenv()
+
+logger.info("Initializing Groq LLM.")
+
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     temperature=0.2
 )
+
+
+logger.info("Groq LLM initialized successfully.")
 
 
 SYSTEM_PROMPT = """
@@ -56,20 +67,35 @@ Give clear, accurate and practical answers.
 
 def explain_disease(prediction, user_input):
 
-    prompt = f"""
-    CNN MODEL PREDICTION:
-    {prediction}
+    logger.info(
+        "Generating disease explanation for prediction: %s",
+        prediction
+    )
 
-    USER QUESTION:
-    {user_input}
+    try:
 
-    Answer the user's question using the CNN prediction
-    as context. Follow the system instructions.
-    """
+        prompt = f"""
+        CNN MODEL PREDICTION:
+        {prediction}
 
-    response = llm.invoke([
-        ("system", SYSTEM_PROMPT),
-        ("human", prompt)
-    ])
+        USER QUESTION:
+        {user_input}
 
-    return response.content
+        Answer the user's question using the CNN prediction
+        as context. Follow the system instructions.
+        """
+
+        response = llm.invoke([
+            ("system", SYSTEM_PROMPT),
+            ("human", prompt)
+        ])
+
+        logger.info("LLM response generated successfully.")
+
+        return response.content
+
+    except Exception:
+
+        logger.exception("Failed to generate LLM explanation.")
+
+        raise

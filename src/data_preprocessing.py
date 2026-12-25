@@ -16,7 +16,9 @@ def preproce():
     logger.info("Starting dataset preprocessing.")
 
     # Dataset path
-    dataset_path = Path(r"I:\Data\plantvillage dataset\Dataset")
+    dataset_path = Path(
+    r"I:\Data\plantvillage dataset\dataset\color"
+)
 
     if not dataset_path.exists():
         logger.error("Dataset directory does not exist: %s", dataset_path)

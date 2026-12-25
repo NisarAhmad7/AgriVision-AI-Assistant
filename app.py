@@ -1,4 +1,5 @@
 
+import os
 import streamlit as st
 import torch
 import torch.nn.functional as F
@@ -36,7 +37,9 @@ DEVICE = torch.device(
 
 MODEL_PATH = Path("models/plant_cnn.pth")
 
-DATASET_DIR = Path(r"I:\Data\plantvillage dataset\color")
+DATASET_DIR = Path(
+    os.getenv("PLANT_DATASET_DIR", "color")
+)
 
 IMG_SIZE = (128, 128)
 NUM_CLASSES = 38

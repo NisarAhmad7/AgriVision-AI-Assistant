@@ -1,0 +1,38 @@
+2026-12-22 07:58:00 | INFO | api | Received image prediction request.
+2026-12-22 07:58:01 | INFO | api | Loading trained CNN model.
+2026-12-22 07:58:01 | ERROR | api | Image prediction failed.
+Traceback (most recent call last):
+  File "I:\PlantVillage\api.py", line 143, in predict
+    model = load_model()
+            ^^^^^^^^^^^^
+  File "I:\PlantVillage\api.py", line 94, in load_model
+    raise FileNotFoundError(
+FileNotFoundError: Model file not found: I:\models\plant_cnn.pth
+2026-12-22 08:05:07 | INFO | api | Received image prediction request.
+2026-12-22 08:05:07 | INFO | api | Loading trained CNN model.
+2026-12-22 08:05:07 | INFO | src.model | Initializing PlantCNN with 38 output classes.
+2026-12-22 08:05:08 | INFO | src.model | PlantCNN initialized successfully.
+2026-12-22 08:05:08 | INFO | api | CNN model loaded successfully on cpu.
+2026-12-22 08:05:08 | ERROR | api | Image prediction failed.
+Traceback (most recent call last):
+  File "I:\PlantVillage\api.py", line 145, in predict
+    class_names = get_class_names()
+                  ^^^^^^^^^^^^^^^^^
+  File "I:\PlantVillage\api.py", line 69, in get_class_names
+    raise FileNotFoundError(
+FileNotFoundError: Dataset directory not found: I:\PlantVillage\color
+2026-12-22 08:09:49 | INFO | api | Received image prediction request: 0cd24b0c-0a9d-483f-8734-5c08988e029f___FREC_C.Rust 3762.JPG
+2026-12-22 08:09:49 | INFO | api | Loading trained CNN model.
+2026-12-22 08:09:49 | INFO | src.model | Initializing PlantCNN with 38 output classes.
+2026-12-22 08:09:49 | INFO | src.model | PlantCNN initialized successfully.
+2026-12-22 08:09:49 | INFO | api | CNN model loaded successfully on cpu.
+2026-12-22 08:09:49 | INFO | api | Loading dataset class names.
+2026-12-22 08:09:49 | INFO | api | Successfully loaded 38 class names.
+2026-12-22 08:09:49 | INFO | api | Prediction completed: Grape___Black_rot | Confidence: 72.86%
+2026-12-22 08:09:51 | INFO | api | Received image prediction request: 0cd24b0c-0a9d-483f-8734-5c08988e029f___FREC_C.Rust 3762.JPG
+2026-12-22 08:09:51 | INFO | api | Prediction completed: Grape___Black_rot | Confidence: 72.86%
+2026-12-22 08:10:55 | INFO | api | Received AI explanation request for: Grape___Black_rotg
+2026-12-22 08:10:55 | INFO | src.llm | Generating disease explanation for prediction: Grape___Black_rotg
+2026-12-22 08:10:58 | INFO | httpx | HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 08:10:58 | INFO | src.llm | LLM response generated successfully.
+2026-12-22 08:10:58 | INFO | api | AI explanation generated successfully.

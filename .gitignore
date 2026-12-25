@@ -45,3 +45,5 @@ Thumbs.db
 
 # Temporary Files
 *.tmp
+.env
+.env
