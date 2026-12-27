@@ -1,21 +1,22 @@
-.git
-.github
+.git/
+.github/
 
 venv/
 .venv/
+env/
 __pycache__/
 *.py[cod]
 
 .env
 .env.*
+!.env.example
+.streamlit/secrets.toml
+
+dataset/color/
 
 *.log
-log.log
-
+*.tmp
 .ipynb_checkpoints/
 .pytest_cache/
-
 .DS_Store
 Thumbs.db
-
-color/
