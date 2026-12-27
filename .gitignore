@@ -1,49 +1,38 @@
-
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
 
-# Virtual Environment
+# Virtual environments
 venv/
 .venv/
 env/
 
-# Environment Variables (API Keys)
+# Secrets
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
-# Model Files
+# Models — keep the trained model
 *.pth
 *.pt
 *.pkl
 *.h5
+!models/plant_cnn.pth
 
 # Dataset
-data/
-dataset/
-PlantVillage/
+dataset/color/
 
-# Jupyter Notebook
+# Jupyter and pytest
 .ipynb_checkpoints/
+.pytest_cache/
 
-# Streamlit
-.streamlit/secrets.toml
-
-# IDE
+# IDE and OS
 .vscode/
 .idea/
-
-# Operating System
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs and temporary files
 *.log
-
-# Temporary Files
 *.tmp
-.env
-.env
