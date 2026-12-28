@@ -9,7 +9,7 @@ The project includes model training, inference, automated testing, logging, REST
 ## Project Status
 
 ![CI](https://github.com/NisarAhmad7/AgriVision-AI-Assistant/actions/workflows/ci.yml/badge.svg)
-
+- [Demo Video](https://drive.google.com/file/d/1No_QPJFuuUGWFO6L4yEIpipuUbMXjQ6R/view?usp=drive_link)
 - [GitHub Actions](https://github.com/NisarAhmad7/AgriVision-AI-Assistant/actions)
 - [Docker Hub](https://hub.docker.com/r/YOUR_USERNAME/agrivision-ai-assistant)
 
