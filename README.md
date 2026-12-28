@@ -1,146 +1,147 @@
 # AgriVision AI Assistant 🌱
 
-An AI-powered plant disease detection and agricultural assistance system built using PyTorch, Convolutional Neural Networks (CNN), LangChain, and Groq LLM.
+An end-to-end plant disease detection and agricultural assistance application built with PyTorch, FastAPI, Streamlit, LangChain, and Groq.
 
-AgriVision AI Assistant detects plant diseases from uploaded leaf images using a trained CNN model and provides AI-powered explanations, treatment recommendations, and prevention guidance through an interactive Streamlit application.
+AgriVision classifies plant leaf images using a custom CNN and provides multilingual explanations, disease management guidance, and prevention recommendations through an LLM-powered assistant.
 
-The system combines Deep Learning and Generative AI to help users understand plant diseases and make better agricultural decisions.
+The project includes model training, inference, automated testing, logging, REST API endpoints, Docker deployment, and GitHub Actions CI.
 
-## Architecture
+## Project Status
 
-```text
-User
- │
- ▼
-Upload Plant Leaf Image
- │
- ▼
-Image Preprocessing
-(Resize 128 × 128, RGB, ToTensor)
- │
- ▼
-PyTorch CNN Model
- │
- ▼
-Disease Classification (38 Classes)
- │
- ▼
-Softmax → Prediction + Confidence Score
- │
- ▼
-Predicted Disease + User Question
- │
- ▼
-LangChain + Groq LLM
-(openai/gpt-oss-120b)
- │
- ▼
-AI Plant Disease Assistant
- │
- ▼
-Disease Explanation, Treatment
-and Prevention Recommendations
- │
- ▼
-Streamlit Web Application
-```
+![CI](https://github.com/NisarAhmad7/AgriVision-AI-Assistant/actions/workflows/ci.yml/badge.svg)
 
-**Deep Learning Model:** Custom CNN built with PyTorch  
-**LLM:** `openai/gpt-oss-120b` served by [Groq](https://groq.com)  
-**LLM Framework:** [LangChain](https://www.langchain.com)  
-**Web Interface:** [Streamlit](https://streamlit.io)
+- [GitHub Actions](https://github.com/NisarAhmad7/AgriVision-AI-Assistant/actions)
+- [Docker Hub](https://hub.docker.com/r/YOUR_USERNAME/agrivision-ai-assistant)
 
 ## Key Features
 
-- Plant disease classification using a PyTorch CNN model.
-- Supports 38 plant disease and healthy leaf classes.
-- Healthy and diseased leaf detection.
-- Prediction confidence score.
-- AI-powered disease explanations using Groq.
-- Disease causes and symptom explanations.
-- Treatment and prevention recommendations.
-- Multilingual responses in English, Persian (Dari), and Pashto.
-- Interactive image upload and prediction interface using Streamlit.
+- Custom PyTorch CNN for 38 plant leaf classes.
+- Healthy and diseased leaf classification.
+- Prediction confidence and low-confidence warnings in Streamlit.
+- AI-generated disease explanations and management guidance.
+- English, Persian (Dari), and Pashto responses.
+- FastAPI REST API with interactive Swagger documentation.
+- Automated unit tests using pytest.
+- Application and error logging using Python logging.
+- Docker containerization and GitHub Actions CI.
+
+## System Architecture
+
+```text
+Plant Leaf Image
+       |
+       v
+Image Preprocessing (RGB, 128 x 128, Tensor)
+       |
+       v
+PyTorch CNN
+       |
+       v
+Predicted Class + Confidence
+       |
+       +--------------------------+
+       |                          |
+       v                          v
+Streamlit / FastAPI       Prediction + User Question
+                                  |
+                                  v
+                          LangChain + Groq LLM
+                                  |
+                                  v
+                        Explanation and Guidance
+```
+
+## Tech Stack
+
+| Component | Technology |
+|---|---|
+| Deep Learning | PyTorch, Torchvision |
+| Computer Vision | CNN, Pillow |
+| Data Processing | Pandas, NumPy, Scikit-learn |
+| LLM | `openai/gpt-oss-120b` via Groq |
+| LLM Framework | LangChain |
+| Web Interface | Streamlit |
+| REST API | FastAPI, Pydantic |
+| Testing | pytest |
+| Logging | Python logging |
+| Containerization | Docker |
+| CI | GitHub Actions |
 
 ## Project Structure
 
 ```text
 AgriVision-AI-Assistant/
-│
-├── color/                      # PlantVillage dataset images
-│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── dataset/
+│   └── color/
 ├── eda/
-│   └── EDA.ipynb               # Exploratory Data Analysis
-│
+│   └── EDA.ipynb
+├── images/
+│   ├── confident.png
+│   ├── healthy.png
+│   ├── Response.png
+│   ├── Response2.png
+│   ├── fastapi.png
+│   ├── pytest.png
+│   ├── github-actions.png
+│   └── dockerhub.png
 ├── models/
-│   └── plant_cnn.pth           # Trained CNN model weights
-│
-├── src/
-│   ├── data_preprocessing.py   # Dataset preprocessing
-│   ├── dataset.py              # PyTorch Dataset and DataLoaders
-│   ├── llm.py                  # LangChain and Groq integration
-│   ├── model.py                # CNN architecture
-│   ├── test.py                 # Model testing
-│   └── train.py                # Model training
-├── report/
+│   └── plant_cnn.pth
+├── reports/
 │   └── report.md
-│   
-│
-├── .env                        # Environment variables
-├── .gitignore                  # Git ignored files
-├── app.py                      # Streamlit application
-├── LICENSE                     # Project license
-└── requirements.txt             # Project dependencies
+├── src/
+│   ├── data_preprocessing.py
+│   ├── dataset.py
+│   ├── model.py
+│   ├── train.py
+│   ├── test.py
+│   └── llm.py
+├── tests/
+│   └── ...
+├── app.py
+├── api.py
+├── Dockerfile
+├── .env.example
+├── .gitignore
+├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
 ## Dataset
 
-This project uses the PlantVillage Dataset from Kaggle.
-
-**Dataset:** [PlantVillage Dataset – Kaggle](https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset?resource=download)
-
-The dataset contains images of healthy and diseased plant leaves across multiple plant species.
-
-### Dataset Preprocessing
-
-The preprocessing pipeline performs the following operations:
-
-1. Collects image paths from dataset class folders.
-2. Extracts labels from folder names.
-3. Creates a Pandas DataFrame containing image paths and labels.
-4. Encodes categorical labels using LabelEncoder.
-5. Randomly selects 5,000 images.
-6. Splits the dataset into training, validation, and testing sets.
-7. Uses stratified splitting to maintain class distribution.
+The project uses the [PlantVillage Dataset](https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset), which contains healthy and diseased plant leaf images.
 
 ### Dataset Split
 
-| Dataset | Percentage | Images |
+| Split | Percentage | Images |
 |---|---:|---:|
 | Training | 80% | 4,000 |
 | Validation | 10% | 500 |
 | Testing | 10% | 500 |
-| **Total** | **100%** | **5,000** |
+| Total | 100% | 5,000 |
 
-### Image Preprocessing
+### Preprocessing
 
-- Image format: RGB
-- Image resizing: 128 × 128
-- Tensor conversion: `transforms.ToTensor()`
-- Batch size: 32
+- Collect image paths and extract class labels.
+- Encode labels using `LabelEncoder`.
+- Sample up to 5,000 images with a fixed random seed.
+- Use stratified splitting for training, validation, and testing.
+- Convert images to RGB and resize to 128 × 128.
+- Convert images to PyTorch tensors.
 
-## Model Training
+## CNN Model
 
-The classification model is developed using PyTorch and a CNN architecture.
+The custom `PlantCNN` uses four convolutional blocks with batch normalization, ReLU, and max pooling, followed by adaptive average pooling and a fully connected classifier with dropout.
 
 ### Training Configuration
 
 | Parameter | Value |
 |---|---|
 | Model | PlantCNN |
-| Framework | PyTorch |
-| Number of Classes | 38 |
+| Classes | 38 |
 | Image Size | 128 × 128 |
 | Batch Size | 32 |
 | Epochs | 25 |
@@ -151,84 +152,176 @@ The classification model is developed using PyTorch and a CNN architecture.
 
 ### Model Performance
 
-The model achieved the following accuracy during training:
-
 | Metric | Accuracy |
 |---|---:|
 | Training Accuracy | 93.15% |
 | Validation Accuracy | 88.34% |
 
-The difference between training and validation accuracy indicates a possible generalization gap. Further experimentation with data augmentation, regularization, and hyperparameter tuning could improve performance.
+The training and validation accuracy gap suggests room for improved generalization. See the [project report](reports/report.md) for detailed experiments and analysis.
 
-The trained model is saved at:
+The best checkpoint is saved according to validation accuracy:
 
 ```text
 models/plant_cnn.pth
 ```
 
-## LLM Integration
+## AI Assistant
 
-AgriVision AI Assistant integrates a Large Language Model through LangChain and Groq.
+The CNN performs image classification. The LLM receives the predicted class and the user's question, not the image itself.
 
-**Model:** `openai/gpt-oss-120b`
+The assistant provides:
 
-The CNN model is responsible for image classification, while the LLM provides explanations based on the CNN prediction and the user's question.
-
-### AI Assistant Capabilities
-
-- Disease descriptions.
-- Possible causes.
-- Common symptoms.
+- Disease descriptions, possible causes, and symptoms.
 - Treatment and management guidance.
 - Prevention recommendations.
 - Practical agricultural advice.
+- Multilingual responses.
 
-### Multilingual Support
+### Safety and Limitations
 
-The assistant follows the language used by the user:
+Predictions are not confirmed diagnoses. The assistant is instructed to acknowledge uncertainty and avoid unsafe chemical dosage recommendations. Softmax confidence is not a calibrated measure of diagnostic certainty. Consult a qualified agricultural specialist before applying treatments.
 
-- English
-- Persian (Dari)
-- Pashto
+## Application Screenshots
 
-### Safety Rules
+### Plant Disease Detection
 
-- Uses the CNN prediction as the primary diagnostic context.
-- Does not independently analyze the uploaded image through the LLM.
-- Does not present predictions as confirmed diagnoses.
-- Explains uncertainty when predictions have low confidence.
-- Avoids unsafe chemical dosage recommendations.
-- Politely handles questions unrelated to plant diseases.
+![Disease prediction](images/confident.png)
 
-## Prerequisites
+### Healthy Leaf Detection
+
+![Healthy leaf](images/healthy.png)
+
+### Prediction Confidence
+
+![Prediction confidence](images/Response.png)
+
+### AI Disease Explanation
+
+![AI explanation](images/Response2.png)
+
+## FastAPI REST API
+
+The API exposes endpoints for image prediction, AI explanations, and application health.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API information |
+| GET | `/health` | Application health |
+| POST | `/predict` | Upload a leaf image |
+| POST | `/ask` | Ask about a predicted disease |
+| GET | `/docs` | Swagger UI |
+
+### Swagger UI
+
+![FastAPI Swagger](images/fastapi.png)
+### API Response
+![FastAPI Swagger](images/respoonse.png)
+### Example: Ask the AI Assistant
+
+```bash
+curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"prediction":"Tomato___Early_blight","question":"How can I manage this disease?"}'
+```
+
+### Example: Image Prediction
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -F "file=@leaf.jpg"
+```
+
+## Automated Testing
+
+The project uses pytest to verify model behavior, data processing, training, LLM integration, and API functionality.
+
+Run the test suite from the project root:
+
+```bash
+python -m pytest tests/ -v
+```
+
+### Test Results
+
+![Pytest results](images/pytest.png)
+
+## Logging
+
+Python's `logging` module records application events and exceptions across the project.
+
+- Dataset loading and preprocessing.
+- Model initialization and training metrics.
+- Prediction results and confidence.
+- LLM requests and failures.
+- API requests and errors.
+
+Example log format:
+
+```text
+2026-01-01 10:00:00 | INFO | src.model | PlantCNN initialized successfully.
+```
+
+Log files should remain local and should not be committed to Git.
+
+## GitHub Actions CI
+
+The CI workflow automates project checks on GitHub. View workflow runs and test results in the [Actions tab](https://github.com/NisarAhmad7/AgriVision-AI-Assistant/actions).
+
+![GitHub Actions workflow](images/github-actions.png)
+
+## Docker
+
+Docker packages the application and its dependencies into a portable container.
+
+### Build the Image
+
+```bash
+docker build -t agrivision-ai-assistant .
+```
+
+### Run the Container
+
+For the Streamlit application, if the Dockerfile exposes port 8501:
+
+```bash
+docker run --rm -p 8501:8501 --env-file .env agrivision-ai-assistant
+```
+
+Ensure the model weights and class names are available inside the container. If they are not included in the image, mount the required files or directories.
+
+### Docker Hub
+
+[View Docker Hub Repository](https://hub.docker.com/r/YOUR_USERNAME/agrivision-ai-assistant)
+
+![Docker Hub repository](images/dockerhub.png)
+
+## Installation
+
+### Prerequisites
 
 - Python 3.10+
 - pip
-- A [Groq API key](https://console.groq.com/keys)
-- PlantVillage Dataset from Kaggle
+- [Groq API key](https://console.groq.com/keys)
+- PlantVillage dataset and trained model weights
+- Docker (optional)
 
-## Setup
-
-**1. Clone the Repository**
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/NisarAhmad7/AgriVision-AI-Assistant.git
-
 cd AgriVision-AI-Assistant
 ```
 
-**2. Create a Virtual Environment**
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate the environment:
-
 Windows:
 
-```bash
-venv\Scripts\activate
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
 Linux / macOS:
@@ -237,156 +330,90 @@ Linux / macOS:
 source venv/bin/activate
 ```
 
-**3. Install Dependencies**
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**4. Download the Dataset**
-
-Download the PlantVillage dataset from Kaggle:
-
-```text
-https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset
-```
-
-Extract the dataset and configure the dataset paths in:
-
-```text
-src/data_preprocessing.py
-app.py
-```
-
-Make sure both paths point to the correct dataset folders on your computer.
-
-**5. Configure Environment Variables**
+### 4. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
+PLANT_DATASET_DIR=dataset/color
 ```
 
-Get your API key from:
+Never commit API keys or `.env` files.
 
-https://console.groq.com/keys
+### 5. Prepare Dataset and Model
 
-Never upload your `.env` file or API key to GitHub.
+Download the dataset and extract the class folders into `dataset/color/`.
 
-## Running the Project
+Update the dataset path in `src/data_preprocessing.py` if it is hardcoded. Ensure the same class ordering is used during training and inference.
 
-**1. Train the CNN Model**
+Train the model or provide compatible weights at `models/plant_cnn.pth`.
+
+## Run Locally
+
+### Train the Model
 
 ```bash
 python src/train.py
 ```
 
-The training script saves the best model based on validation accuracy:
-
-```text
-models/plant_cnn.pth
-```
-
-**2. Run the Streamlit Application**
+### Start Streamlit
 
 ```bash
 streamlit run app.py
 ```
 
-The application opens in your browser at:
+Open http://localhost:8501.
 
-```text
-http://localhost:8501
+### Start FastAPI
+
+```bash
+uvicorn api:app --reload
 ```
 
+Open http://localhost:8000/docs.
 
-## Application Results
-
-### 1. Plant Disease Detection
-
-![Plant Disease Detection](images/confident.png)
-
-### 2. Healthy Leaf Detection
-
-![Healthy Leaf Detection](images/healthy.png)
-
-### 3. Prediction Confidence
-
-![Prediction Confidence](images/Response.png)
-
-### 4. AI Disease Explanation
-
-![AI Disease Explanation](images/Response2.png)
-
-# Demo:
-
-
-**3. Using the Application**
+## How to Use
 
 1. Upload a plant leaf image.
-2. Click the Predict Disease button.
-3. View the predicted disease or healthy classification.
-4. Check the model confidence score.
-5. Enter a question about the predicted disease.
-6. Click Ask AI to receive an explanation and recommendations.
+2. Click **Predict Disease**.
+3. Review the predicted class and confidence.
+4. Enter a question about the prediction.
+5. Click **Ask AI** for an explanation.
 
-## Application Results
+## Project Report
 
-The following screenshots demonstrate the main functionality of AgriVision AI Assistant.
+See [reports/report.md](reports/report.md) for:
 
-### 1. Plant Disease Detection
-
-Upload a diseased plant leaf image and display the predicted disease.
-
-### 2. Healthy Leaf Detection
-
-Upload a healthy plant leaf image and display the healthy classification result.
-
-### 3. Disease Prediction and Confidence
-
-Display the predicted disease name and the model's confidence score.
-
-### 4. AI Disease Explanation
-
-Show the AI assistant explaining the predicted disease, its causes, and symptoms.
-
-### 5. AI Treatment and Prevention
-
-Show the AI-generated treatment guidance and prevention recommendations.
-
-## Reports
-
-Project documentation, experiments, and additional analysis are maintained in the `reports/` directory.
-
-```text
-reports/
-└── report.md
-```
+- Exploratory data analysis.
+- Model architecture and training experiments.
+- Evaluation metrics and confusion matrix.
+- Error analysis and limitations.
+- Future research and improvements.
 
 ## Future Improvements
 
-- Improve model generalization through data augmentation.
-- Experiment with ResNet and EfficientNet architectures.
-- Implement Grad-CAM for visual model explainability.
-- Expand the dataset with additional plant species.
-- Improve classification performance on real-world leaf images.
+- Add data augmentation and transfer learning.
+- Evaluate on real-world leaf images.
+- Add Grad-CAM explainability.
+- Save class mappings with model artifacts.
 - Integrate trusted agricultural knowledge sources.
-- Deploy the application for public access.
+- Deploy a public application.
 
 ## Author
 
-**Nisar Ahmad Zamani**
+**Nisar Ahmad Zamani**  
+AI/ML Engineer | Deep Learning | NLP | Agentic AI
 
-AI Engineer | Machine Learning | Deep Learning | NLP | Agentic AI
-
-- GitHub: https://github.com/NisarAhmad7
-- LinkedIn: https://www.linkedin.com/in/nisar-ahmad-zamani-7b10b63a9/
+- [GitHub](https://github.com/NisarAhmad7)
+- [LinkedIn](https://www.linkedin.com/in/nisar-ahmad-zamani-7b10b63a9/)
 
 ## License
 
-This project is licensed under the terms specified in the LICENSE file.
-
----
-
-**AgriVision AI Assistant — Combining Computer Vision and Generative AI for Smarter Agriculture.** 🌱
+See [LICENSE](LICENSE) for details.
