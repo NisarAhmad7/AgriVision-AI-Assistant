@@ -1,22 +1,34 @@
 
-import os
+import json
+import logging
 import streamlit as st
 import torch
-import torch.nn.functional as F
-import logging
 
+from pathlib import Path
 from PIL import Image
 from torchvision import transforms
-from pathlib import Path
 
 from src.model import PlantCNN
 from src.llm import explain_disease
 
 
 
-# Logging Configuration
+#Project Paths
+
+
+BASE_DIR = Path(__file__).resolve().parent
+
+MODEL_PATH = BASE_DIR / "models" / "plant_cnn.pth"
+
+CLASS_NAMES_PATH = BASE_DIR / "src" / "class_names.json"
+
+
+
+
+
+
 logging.basicConfig(
-    filename="log.log",
+    filename=str(BASE_DIR / "log.log"),
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S"
@@ -35,21 +47,31 @@ DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
-MODEL_PATH = Path("models/plant_cnn.pth")
-
-DATASET_DIR = Path(
-    os.getenv("PLANT_DATASET_DIR", "color")
-)
-
 IMG_SIZE = (128, 128)
 NUM_CLASSES = 38
 
+logger.info("Application running on: %s", DEVICE)
 
-class_names = sorted([
-    folder.name
-    for folder in DATASET_DIR.iterdir()
-    if folder.is_dir()
-])
+
+
+#Load Class Names
+
+
+if not CLASS_NAMES_PATH.exists():
+    raise FileNotFoundError(
+        f"Class names file not found: {CLASS_NAMES_PATH}"
+    )
+
+with open(CLASS_NAMES_PATH, "r", encoding="utf-8") as file:
+    class_names = json.load(file)
+
+if not isinstance(class_names, list):
+    raise ValueError("class_names.json must contain a JSON list.")
+
+if len(class_names) != NUM_CLASSES:
+    raise ValueError(
+        f"Expected {NUM_CLASSES} classes, found {len(class_names)}."
+    )
 
 logger.info("Loaded %d disease classes.", len(class_names))
 
@@ -65,28 +87,38 @@ transform = transforms.Compose([
 
 
 
-# Load Saved Model
+#Load Trained CNN Model
+
 
 @st.cache_resource
 def load_model():
 
     logger.info("Loading trained CNN model.")
 
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"Model file not found: {MODEL_PATH}"
+        )
+
     try:
 
         model = PlantCNN(num_classes=NUM_CLASSES)
 
-        model.load_state_dict(
-            torch.load(
-                MODEL_PATH,
-                map_location=DEVICE
-            )
+        state_dict = torch.load(
+            MODEL_PATH,
+            map_location=DEVICE,
+            weights_only=True
         )
+
+        model.load_state_dict(state_dict)
 
         model.to(DEVICE)
         model.eval()
 
-        logger.info("Model loaded successfully on %s.", DEVICE)
+        logger.info(
+            "Model loaded successfully on %s.",
+            DEVICE
+        )
 
         return model
 
@@ -97,7 +129,7 @@ def load_model():
 
 
 
-# Prediction Function
+# Image Prediction
 
 
 def predict_image(image, model):
@@ -116,12 +148,20 @@ def predict_image(image, model):
 
         outputs = model(image_tensor)
 
+        if outputs.shape[1] != len(class_names):
+            raise ValueError(
+                f"Model outputs {outputs.shape[1]} classes, "
+                f"but {len(class_names)} class names were loaded."
+            )
+
         probabilities = torch.softmax(
-            outputs, dim=1
+            outputs,
+            dim=1
         )
 
         confidence, predicted_class = torch.max(
-            probabilities, dim=1
+            probabilities,
+            dim=1
         )
 
     predicted_index = predicted_class.item()
@@ -140,7 +180,6 @@ def predict_image(image, model):
 
 
 
-# Streamlit Interface
 
 
 st.set_page_config(
@@ -160,7 +199,6 @@ st.caption(f"Running on: {DEVICE}")
 
 
 
-# Upload Image
 
 
 uploaded_file = st.file_uploader(
@@ -171,7 +209,7 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
 
-    image = Image.open(uploaded_file)
+    image = Image.open(uploaded_file).convert("RGB")
 
     st.image(
         image,
@@ -181,53 +219,32 @@ if uploaded_file is not None:
 
     if st.button("Predict Disease"):
 
-        if len(class_names) != NUM_CLASSES:
+        with st.spinner("Analyzing plant image..."):
 
-            logger.error(
-                "Class count mismatch. Expected %d, found %d.",
-                NUM_CLASSES,
-                len(class_names)
-            )
+            try:
 
-            st.error(
-                f"Expected 38 classes, found {len(class_names)}. "
-                "Check your dataset folder."
-            )
+                model = load_model()
 
-        elif not MODEL_PATH.exists():
+                predicted_name, confidence = predict_image(
+                    image,
+                    model
+                )
 
-            logger.error("Model file not found: %s", MODEL_PATH)
+                st.session_state["prediction"] = predicted_name
+                st.session_state["confidence"] = confidence
+                st.session_state["image_name"] = uploaded_file.name
 
-            st.error("Trained model file not found!")
+            except Exception:
 
-        else:
+                logger.exception("Image prediction failed.")
 
-            with st.spinner("Analyzing image..."):
-
-                try:
-
-                    model = load_model()
-
-                    predicted_name, confidence = predict_image(
-                        image, model
-                    )
-
-                    st.session_state["prediction"] = predicted_name
-                    st.session_state["confidence"] = confidence
-                    st.session_state["image_name"] = uploaded_file.name
-
-                except Exception:
-
-                    logger.exception("Image prediction failed.")
-
-                    st.error(
-                        "An error occurred during prediction. "
-                        "Please check the application logs."
-                    )
+                st.error(
+                    "Prediction failed. Please check the application logs."
+                )
 
 
     
-    # Prediction Result
+    # Display Prediction
     
 
     if (
@@ -236,6 +253,7 @@ if uploaded_file is not None:
     ):
 
         predicted_name = st.session_state["prediction"]
+
         confidence = st.session_state["confidence"]
 
         st.divider()
@@ -253,19 +271,16 @@ if uploaded_file is not None:
 
         if confidence < 60:
 
-            logger.warning(
-                "Low prediction confidence: %.2f%%",
-                confidence
-            )
-
             st.warning(
                 "The model has low confidence. "
                 "The prediction may be unreliable."
             )
 
-
+            logger.warning(
+                "Low prediction confidence: %.2f%%",
+                confidence
+            )
         
-        # LLM Assistant
 
         st.divider()
 
@@ -294,7 +309,7 @@ if uploaded_file is not None:
                     try:
 
                         logger.info(
-                            "Sending disease question to LLM for: %s",
+                            "Sending disease question to LLM: %s",
                             predicted_name
                         )
 
@@ -303,13 +318,13 @@ if uploaded_file is not None:
                             user_input
                         )
 
-                        logger.info(
-                            "LLM explanation generated successfully."
-                        )
-
                         st.subheader("AI Explanation")
 
                         st.markdown(answer)
+
+                        logger.info(
+                            "LLM explanation generated successfully."
+                        )
 
                     except Exception:
 
